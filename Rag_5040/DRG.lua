@@ -12,9 +12,10 @@ local petActionEquipmentDelay = 2.50
 -- The following is provided as a convenient saved setting over using the /sethp command. HP will fluctuate with SJ and usage of the command for this is required.
 local max_hp_in_idle_with_regen_gear_equipped = 0 -- Set this to 0 if you do not wish to ever use regen gear.
 
--- Define these if you wish to automatically equip PDT sets when /WHM or /RDM
+-- Define these if you wish to automatically equip PDT sets when /WHM or /RDM or /BLU
 local heal_hp_threshold_whm = 0
 local heal_hp_threshold_rdm = 0
+local heal_hp_threshold_blu = 0
 
 -- Comment out the equipment within these sets if you do not have them or do not wish to use them
 local ethereal_earring = {
@@ -414,7 +415,8 @@ profile.HandleDefault = function()
     local player = gData.GetPlayer()
     local isWHM = player.SubJob == 'WHM'
     local isRDM = player.SubJob == 'RDM'
-    local isMage = isWHM or isRDM
+    local isBLU = player.SubJob == 'BLU'
+    local isMage = isWHM or isRDM or isBLU
     local weakened = gData.GetBuffCount('Weakness')
 
     if (player.Status == 'Engaged') then
@@ -426,6 +428,8 @@ profile.HandleDefault = function()
     if (isWHM and player.HP <= heal_hp_threshold_whm and weakened < 1) then
         gFunc.EquipSet(sets.DT)
     elseif (isRDM and player.HP <= heal_hp_threshold_rdm and weakened < 1) then
+        gFunc.EquipSet(sets.DT)
+    elseif (isBLU and player.HP <= heal_hp_threshold_blu and weakened < 1) then
         gFunc.EquipSet(sets.DT)
     end
 
@@ -461,7 +465,7 @@ profile.HandleMidcast = function()
 
     local player = gData.GetPlayer()
     local action = gData.GetAction()
-    if (player.SubJob == 'WHM' or player.SubJob == 'RDM') then
+    if (player.SubJob == 'WHM' or player.SubJob == 'RDM' or player.SubJob == 'BLU') then
         if (action.Name == 'Stoneskin') then
             gFunc.EquipSet(sets.Stoneskin)
         else
